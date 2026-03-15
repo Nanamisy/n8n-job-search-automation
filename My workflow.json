@@ -1,0 +1,180 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        16
+      ],
+      "id": "ca90e6af-dec1-4e8b-9e25-cb7384499e7f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://www.google.fr/alerts/feeds/02339413353550016543/17576400844842522349",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        16
+      ],
+      "id": "8beea52e-248b-41e8-938c-63ecc268a20a",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "324805b5-9e41-80b3-9463-d62966852bec",
+          "mode": "list",
+          "cachedResultName": "324805b5-9e41-80b3-9463-d62966852bec",
+          "cachedResultUrl": "https://www.notion.so/324805b59e4180b39463d62966852bec"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "URL|url",
+              "urlValue": "={{ $('RSS Read').item.json.link }}"
+            },
+            {
+              "key": "description|rich_text",
+              "textContent": "={{ $json.text }}"
+            },
+            {
+              "key": "nouvelle offre analysée|title",
+              "title": "={{ $('RSS Read').item.json.title }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [
+        736,
+        -16
+      ],
+      "id": "9e344a31-efc8-4d5a-9a1a-706c940d43a2",
+      "name": "Création de la fiche Notion",
+      "credentials": {
+        "notionApi": {
+          "id": "H8u94eAXS3q6FBru",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=tu es une assistante de recrutement. Voici une alerte Google concernant une offre. Fais-moi un résumé en une seule phrase de la mission, et précise le nom de l'entreprise si tu le trouves. Titre : {{ $json.title }} Texte : {{ $json.contentSnippet }}"
+            }
+          ]
+        }
+      },
+      "id": "7bed8d64-1b6e-4e5d-b843-b7699a2ec1bb",
+      "name": "Analyse de l'offre (IA)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        384,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        432,
+        224
+      ],
+      "id": "f21bebab-c570-45fb-9630-3b8c807a66ba",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3VKzPS4VGtgLYwyd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Analyse de l'offre (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse de l'offre (IA)": {
+      "main": [
+        [
+          {
+            "node": "Création de la fiche Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyse de l'offre (IA)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "58ee816b-7acf-48dc-ad1d-760c10c296d2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0e10925f1e8e37c731aa15239ea4eff33e57092ef13bef9511ed462e449c112c"
+  },
+  "id": "V58ad7hhAJnlQ2UL",
+  "tags": []
+}
